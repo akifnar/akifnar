@@ -51,5 +51,5 @@ def row(key, t, narrow, place):
 for theme, t in THEMES.items():
     open(f"art/make-{theme}.svg", "w").write(hero(t))
     for place, key in enumerate(WORK):
-        open(f"art/{key}-{theme}.svg", "w").write(row(key, t, False, place))
-        open(f"art/{key}-{theme}-narrow.svg", "w").write(row(key, t, True, place))
+        open(f"art/line-{key}-{theme}.svg", "w").write(row(key, t, False, place))
+        open(f"art/line-{key}-{theme}-narrow.svg", "w").write(row(key, t, True, place))

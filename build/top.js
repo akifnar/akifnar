@@ -1,5 +1,6 @@
 // The opening sentence. It names one thing at a time and is made the way that thing's row is: clay, blocks, print, tiles.
 // node top.js [clay blocks print tiles] draws those pictures into .cache; the page's files are then put together from all four.
+// node top.js join only puts them together again, for a change of timing.
 const {T,W,n,M,B,svg,save}=require("./kit"),{open}=require("./render"),mc=require("./minecraft"),riso=require("./riso"),fs=require("fs"),path=require("path");
 const SPP=+(process.env.SPP||48),CACHE=process.env.CACHE||path.join(__dirname,".cache");fs.mkdirSync(CACHE,{recursive:true});
 const lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2),unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
@@ -47,9 +48,9 @@ void shade(vec3 p,int m,inout Hit h){vec3 c=rgb(0xF8EED8);h.spec=.045;h.rough=.2
 `}),samplers:{uFace:3},full:[s.w*s.d,s.h*s.d],spp:SPP,exposure:.92,soft:.03,quality:.9,uniforms:{...camera(s,per,.9,.25),vT:tiles.flat(),uKey:[-.5,1,.9],uKeyR:.12,uKeyC:[4.4,3.9,3.3],uSky:[.6,.66,.78],uLow:[.3,.3,.34]}})},
 };
 // every line sits in a window of its own; the pictures roll through it, the lower lines a moment later
-function roll(m,v){const s=SIZE[v],N=4,ls=v==="wide"?2:3,D=20,go=.75;const pics=ORDER.map((k,i)=>`<image id="p${i}" width="${s.w}" height="${s.h}" href="data:image/webp;base64,${fs.readFileSync(path.join(CACHE,`${k}-${m}-${v}.webp`)).toString("base64")}"/>`).join("");
+function roll(m,v){const s=SIZE[v],N=4,ls=v==="wide"?2:3,D=12,go=.6;const pics=ORDER.map((k,i)=>`<image id="p${i}" width="${s.w}" height="${s.h}" href="data:image/webp;base64,${fs.readFileSync(path.join(CACHE,`${k}-${m}-${v}.webp`)).toString("base64")}"/>`).join("");
  const H=s.row,kf="@keyframes r{"+[0,1,2,3,4].map(i=>i<N?`${n(i*25)}%,${n((i+1)*25-go/D*100)}%{transform:translateY(${-i*H}px);animation-timing-function:cubic-bezier(.7,0,.2,1)}`:`100%{transform:translateY(${-N*H}px)}`).join("")+"}";let b="";
- for(let l=0;l<ls;l++){const y=l*H,h=l===ls-1?s.h-y:H;b+=`<svg y="${y}" width="${s.w}" height="${h}" viewBox="0 0 ${s.w} ${h}"><g class="r" style="animation-delay:${n(l*.09)}s">${[0,1,2,3,0].map((i,k)=>`<svg y="${k*H}" width="${s.w}" height="${H}" viewBox="0 ${y} ${s.w} ${H}"><use href="#p${i}"/></svg>`).join("")}</g></svg>`}
+ for(let l=0;l<ls;l++){const y=l*H,h=l===ls-1?s.h-y:H;b+=`<svg y="${y}" width="${s.w}" height="${h}" viewBox="0 0 ${s.w} ${h}"><g class="r" style="animation-delay:${n(l*.07)}s">${[0,1,2,3,0].map((i,k)=>`<svg y="${k*H}" width="${s.w}" height="${H}" viewBox="0 ${y} ${s.w} ${H}"><use href="#p${i}"/></svg>`).join("")}</g></svg>`}
  save(`top-${m}${v==="wide"?"":"-narrow"}.svg`,svg(s.w,s.h,"I make "+ORDER.map(k=>says[k].join(" ")).join(" "),`<style>@media (prefers-reduced-motion:no-preference){.r{animation:r ${D}s infinite both}${kf}}</style><defs>${pics}</defs>${b}`))}
-(async()=>{const want=process.argv.slice(2).length?process.argv.slice(2):ORDER;const r=await open();try{for(const k of want)for(const v of ["wide","narrow"])for(const m of ["light","dark"])fs.writeFileSync(path.join(CACHE,`${k}-${m}-${v}.webp`),await make[k](r,m,v))}catch(e){console.log(String(e.stack||e).slice(0,1500));process.exitCode=1}await r.close();
+(async()=>{const want=(process.argv.slice(2).length?process.argv.slice(2):ORDER).filter(k=>make[k]);if(want.length){const r=await open();try{for(const k of want)for(const v of ["wide","narrow"])for(const m of ["light","dark"])fs.writeFileSync(path.join(CACHE,`${k}-${m}-${v}.webp`),await make[k](r,m,v))}catch(e){console.log(String(e.stack||e).slice(0,1500));process.exitCode=1}await r.close()}
  if(ORDER.every(k=>fs.existsSync(path.join(CACHE,`${k}-dark-narrow.webp`))))for(const m of ["light","dark"])for(const v of ["wide","narrow"])roll(m,v)})();

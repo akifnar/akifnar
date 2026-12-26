@@ -48,7 +48,7 @@ function people({yaw=0,pitch=0,flame=0}){const L=[];const put=(size,c,m,paint,em
 const FW=16;function skins(list){const w=FW*6,h=FW*list.length,d=Buffer.alloc(w*h*4);list.forEach((b,i)=>{for(let f=0;f<6;f++){const [sx,sy,sz]=b.size,fw=f<2?sz:sx,fh=f===2||f===3?sz:sy;for(let y=0;y<(b.emit?FW:Math.min(FW,fh));y++)for(let x=0;x<Math.min(FW,fw);x++){const c=b.paint(f,x,y),k=((i*FW+y)*w+f*FW+x)*4;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255}}});return {w,h,data:d.toString("base64")}}
 const pose=o=>{const L=people(o);return {vC:L.flatMap(b=>b.c),vH:L.flatMap(b=>b.half),mR:L.flatMap(b=>[b.m[0],b.m[1],b.m[2],b.m[3],b.m[4],b.m[5],b.m[6],b.m[7],b.m[8]]),vS:L.flatMap(b=>[b.size[0],b.size[1],b.size[2]])}};
 const COUNT=people({}).length,FLAMES=people({}).findIndex(b=>b.emit);
-const glsl=`#define BOUNCES 5
+const shader=(O,D)=>`#define BOUNCES 5
 #define EPS .0008
 #define CLAMP 14.
 #define INDIRECT 0.
@@ -71,4 +71,4 @@ bool trace(vec3 ro,vec3 rd,out Hit h){h.t=1e9;h.n=vec3(0);h.col=vec3(1);h.emit=v
 bool dark(vec3 ro,vec3 rd,float tm){Hit h;return boxes(ro,rd,tm,true,h)||grid(ro,rd,tm,true,h);}
 vec3 direct(vec3 p,vec3 n){vec3 L=vec3(0),d=cone(uSun,.022);float c=dot(n,d);if(c>0.&&!dark(p,d,1e9))L+=uSunC*c*.32;vec3 f=vec3(4.75,.85,1.3)+(vec3(rnd(),rnd(),rnd())-.5)*vec3(.4,.6,.4)-p;float r=length(f);f/=r;c=dot(n,f);if(c>0.&&!dark(p,f,r))L+=uFire*c/(r*r+.15);return L;}
 `;
-module.exports={glsl,world,blocks,skins:()=>skins(people({})),pose,samplers:{uW:0,uB:1,uP:2}};
+module.exports={glsl:shader(O,D),shader,world,blocks,skins:()=>skins(people({})),pose,samplers:{uW:0,uB:1,uP:2}};

@@ -1,6 +1,6 @@
 // The four rows. node rows.js [name ...]; SPP is how much light is gathered per pixel, higher is cleaner and slower.
 const {T,W,n,M,B,svg,save}=require("./kit"),{open}=require("./render"),fs=require("fs");
-const mc=require("./minecraft"),lift=require("./lift"),okey=require("./okey"),riso=require("./riso");
+const mc=require("./minecraft"),lift=require("./lift"),okey=require("./okey"),riso=require("./riso"),label=require("./label"),path=require("path");
 const SPP=+(process.env.SPP||200),lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2),unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)};
 const SIZE={wide:[1280,290,1.5,26],narrow:[640,370,2,24]};
 const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
@@ -45,6 +45,10 @@ function report(m,x,y){const c=m==="light"?{bg:"#ffffff",ink:"#18202b",soft:"#61
  css=`.c{animation:${D}s step-end infinite}`+css+`.q{animation:q ${D}s step-end infinite}@keyframes q{0%{transform:none}${stops.map(([p,a,d])=>`${p}%{transform:translate(${n(a)}px,${d}px)}`).join("")}97%{transform:none}}.z{animation:z 1s step-end infinite}@keyframes z{50%{opacity:0}}`;
  return {css,body:`<g><rect x="${x}" y="${y}" width="176" height="116" rx="14" fill="${c.bg}" stroke="${c.line}" stroke-width="1.500"/>${T("New report",x+20,y+31,14,c.soft,{font:M,track:0})}${b}<g class="q" style="transform:translate(${n(end[1])}px,${end[2]}px)"><rect class="z" x="${x+18}" y="${y+46}" width="2.500" height="25" rx="1" fill="${c.blue}"/></g></g>`}}
 const words={safetyaction:["SafetyAction",["Where a workplace reports","problems and sees them fixed."],{light:["#12264a","#2c4470"],dark:["#ffffff","#cfdbf2"]}],campfire:["Campfire Director",["Your AI films Minecraft."],{light:["#0b2340","#17395f"],dark:["#ffffff","#f3d9df"]}],bilkent:["Bilkent Activities",["What\u2019s on around campus."],{light:["#1c2f8f","#3c4fa8"],dark:["#fff0d2","#cfc4dc"]}],okey:["Okey",["The Turkish tile game,","with ens159."],{light:["#ffffff","#d9f1e4"],dark:["#ffffff","#b9d6c6"]}]};
+// node rows.js words: only writes the names and lines again, into the pictures already drawn
+if(process.argv[2]==="words"){const dir=process.env.OUT||path.join(process.cwd(),"rows");for(const k in words)for(const m of ["light","dark"])for(const v of ["wide","narrow"]){const f=path.join(dir,`${k}-${m}${v==="wide"?"":"-narrow"}.svg`),s=fs.readFileSync(f,"utf8"),[name,says,ink]=words[k];
+ let cut=s.indexOf('<g class="say">');if(cut<0){cut=s.lastIndexOf("</g></svg>");for(let i=0;i<=says.length;i++)cut=s.lastIndexOf("<path",cut-1)}
+ fs.writeFileSync(f,s.slice(0,cut)+label(k,v,name,says,...ink[m])+"</g></svg>\n")}process.exit()}
 (async()=>{const want=process.argv.slice(2).length?process.argv.slice(2):Object.keys(words);const r=await open();try{for(const k of want){const s=scenes[k];if(s)await s.setup(r);
  for(const m of ["light","dark"])for(const v of ["wide","narrow"]){const size=SIZE[v],[w,h,d,rx]=size,H=h+16;let pics="",css="",over="";
   const img=(b,x,y,iw,ih,cls="")=>`<image${cls} x="${x}" y="${y}" width="${iw}" height="${ih}" preserveAspectRatio="none" href="data:image/webp;base64,${b.toString("base64")}"/>`;
@@ -55,7 +59,6 @@ const words={safetyaction:["SafetyAction",["Where a workplace reports","problems
    for(const q of s.moves){const [x,y,bw,bh]=box(cam,size,q.lo,q.hi);const strip=await r.shoot({...base,rect:[x*d,y*d,bw*d,bh*d],frames:q.frames,spp,quality:.84});
     pics+=`<svg x="${x+2}" y="${y+2}" width="${bw-4}" height="${bh-4}" viewBox="2 2 ${bw-4} ${bh-4}">${img(strip,0,0,bw*q.frames.length,bh,` class="${q.name}"`)}</svg>`;css+=q.css(bw)}}
   if(k==="safetyaction"){const c=report(m,v==="wide"?452:440,v==="wide"?40:20);over+=c.body;css+=c.css}
-  const [name,says,ink]=words[k],two=says.length>1,[a,b]=ink[m];
-  const text=v==="wide"?T(name,48,two?112:130,46,a,{track:-.032})+says.map((t,j)=>T(t,48,(two?158:176)+j*37,28,b,{font:M,track:-.008})).join(""):T(name,30,58,40,a,{track:-.03})+says.map((t,j)=>T(t,30,96+j*34,27,b,{font:M,track:-.008})).join("");
+  const [name,says,ink]=words[k],text=label(k,v,name,says,...ink[m]);
   save(`${k}-${m}${v==="wide"?"":"-narrow"}.svg`,svg(w,H,`${name}. ${says.join(" ")}`,`${css?`<style>@media (prefers-reduced-motion:no-preference){${css}}</style>`:""}<clipPath id="p"><rect width="${w}" height="${h}" rx="${rx}"/></clipPath><g clip-path="url(#p)">${pics}${over}${text}</g>`));}}
  }catch(e){console.log(String(e.stack||e).slice(0,1500));process.exitCode=1}await r.close()})();

@@ -1,0 +1,11 @@
+// The name and the line under it on each project's card, in that project's own typeface (see FONTS in top.js; Minecraft's are drawn as pixels).
+const {T,n}=require("./kit"),path=require("path");
+const FONTS=process.env.FONTS||path.join(__dirname,"fonts"),f=(file,w)=>path.join(FONTS,file)+"@"+w;
+const FACE={safetyaction:[f("Inter-800.ttf",800),-.032,f("Inter-500.ttf",500),-.012],bilkent:[f("BricolageGrotesque-800.ttf",800),-.015,f("Inter-500.ttf",500),-.012],okey:[f("nunito-latin.woff2",900),-.01,f("nunito-latin.woff2",700),0]};
+// seven rows, and two more for letters that hang below the line
+const PX={C:".###. #...# #.... #.... #.... #...# .###.",D:"####. #...# #...# #...# #...# #...# ####.",Y:"#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..",A:".###. #...# #...# ##### #...# #...# #...#",I:"### .#. .#. .#. .#. .#. ###",M:"#...# ##.## #.#.# #...# #...# #...# #...#",
+a:"..... ..... .###. ....# .#### #...# .####",c:"..... ..... .###. #...# #.... #...# .###.",e:"..... ..... .###. #...# ##### #.... .####",f:"..## .#.. #### .#.. .#.. .#.. .#..",i:"# . # # # # #",l:"# # # # # # #",m:"..... ..... ##.#. #.#.# #.#.# #.#.# #.#.#",n:"..... ..... ####. #...# #...# #...# #...#",o:"..... ..... .###. #...# #...# #...# .###.",p:"..... ..... ####. #...# #...# #...# ####. #.... #....",r:".... .... #.## ##.. #... #... #...",s:"..... ..... .#### #.... .###. ....# ####.",t:".#. .#. ### .#. .#. .#. .##",u:"..... ..... #...# #...# #...# #...# .####",".":". . . . . . #"};
+const pixels=(t,x,y,s,fill)=>{let d="";for(const ch of t){if(ch===" "){x+=4*s;continue}const g=PX[ch].split(" ");g.forEach((r,j)=>{for(const m of r.matchAll(/#+/g))d+=`M${n(x+m.index*s)} ${n(y+(j-7)*s)}h${n(m[0].length*s)}v${s}h${n(-m[0].length*s)}z`});x+=(g[0].length+1)*s}return `<path fill="${fill}" d="${d}" shape-rendering="crispEdges"/>`};
+module.exports=(k,v,name,says,a,b)=>{const wide=v==="wide",two=says.length>1,x=wide?48:30,y=wide?(two?112:130):58,sub=j=>wide?(two?158:176)+j*37:96+j*34;
+ if(k==="campfire")return `<g class="say">${pixels(name,x,y,wide?5:4,a)}${says.map((t,j)=>pixels(t,x,sub(j)+2,3,b)).join("")}</g>`;
+ const [F,ft,G,gt]=FACE[k];return `<g class="say">${T(name,x,y,wide?46:40,a,{font:F,track:ft})}${says.map((t,j)=>T(t,x,sub(j),wide?28:27,b,{font:G,track:gt})).join("")}</g>`};

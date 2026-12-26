@@ -7,8 +7,13 @@ var out:[String:Any]=[:]
 func f(_ v:CGFloat,_ p:Int)->String{ var s=String(format:"%.\(p)f",v); if s.contains("."){ while s.hasSuffix("0"){s.removeLast()}; if s.hasSuffix("."){s.removeLast()} }; return s=="-0" ? "0":s }
 for i in items {
   let name=i["font"] as! String, size=CGFloat((i["size"] as! NSNumber).doubleValue), tr=CGFloat((i["track"] as! NSNumber).doubleValue)
-  let font=CTFontCreateWithName(name as CFString,size,nil)
-  precondition((CTFontCopyPostScriptName(font) as String)==name, "missing font \(name)")
+  let font:CTFont
+  if name.hasPrefix("/") { // "/path/to.woff2@900": a font file, at a weight
+    let s=name.split(separator:"@"); let ds=CTFontManagerCreateFontDescriptorsFromURL(URL(fileURLWithPath:String(s[0])) as CFURL) as! [CTFontDescriptor]
+    let v=[kCTFontVariationAttribute as String:[NSNumber(value:0x77676874):NSNumber(value:Double(s[1])!)]] as CFDictionary
+    font=CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(ds[0],v),size,nil)
+  } else { font=CTFontCreateWithName(name as CFString,size,nil)
+  precondition((CTFontCopyPostScriptName(font) as String)==name, "missing font \(name)") }
   let a=NSAttributedString(string:i["text"] as! String,attributes:[NSAttributedString.Key(kCTFontAttributeName as String):font,NSAttributedString.Key(kCTKernAttributeName as String):tr*size])
   let line=CTLineCreateWithAttributedString(a); let P = size>19 ? 1 : 2
   var d=""

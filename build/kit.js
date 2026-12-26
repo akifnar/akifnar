@@ -23,6 +23,6 @@ function photo(c,blocked){let s="";if(!blocked)s+=`<path fill="${c.tint}" d="M0 
   else for(const [x,y] of [[40,58],[40,49],[40,40],[79,60],[79,51]])s+=`<path fill="${mix(c.surface,c.hold,.78)}" stroke="${c.surface}" stroke-width=".6" d="M${x} ${y}h37v3H${x}zM${x+2} ${y+3}h5v4h-5zM${x+16} ${y+3}h5v4h-5zM${x+30} ${y+3}h5v4h-5z"/>`;return s}
 const avatar=(cx,cy,r,t,c)=>`<circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" fill="${c.tint}"/>`+T(t,cx,cy+r*.27,r*.76,c.strong,{a:"m",track:0});
 const svg=(w,h,label,body,style="")=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">${style?`<style>${style}</style>`:""}${body}</svg>\n`;
-const OUT=path.join(__dirname,"../words");
+const OUT=path.join(__dirname,"../drawn");
 const save=(f,s)=>{fs.writeFileSync(path.join(OUT,f),s);console.log(f,(s.length/1024).toFixed(1)+"K")};
 module.exports={T,W,n,mix,C,B,M,R,ring,pin,photo,avatar,svg,save,glyphs};

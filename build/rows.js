@@ -51,8 +51,9 @@ const words={safetyaction:["SafetyAction",["Where a workplace reports","problems
   if(k==="bilkent")pics=img(await r.picture(riso.poster(m,w,h,v==="wide"?520:12,v==="wide"?0:h-290*.82+2,v==="wide"?1:.82),w*d,h*d,.86),0,0,w,h);
   else{const cam=s.cam[v],base={key:s.key,glsl:s.glsl,samplers:s.samplers,full:[w*d,h*d],exposure:s.exposure,uniforms:{uLens:0,uFocus:1,...cam,...s[m],...s.extra(v)}},spp=Math.max(8,Math.round(SPP*s.spp));
    pics=img(await r.shoot({...base,uniforms:{...base.uniforms,...s.still},spp,quality:.88}),0,0,w,h);
+   // each window is a little smaller than its frames, so the next frame never shows at the edge
    for(const q of s.moves){const [x,y,bw,bh]=box(cam,size,q.lo,q.hi);const strip=await r.shoot({...base,rect:[x*d,y*d,bw*d,bh*d],frames:q.frames,spp,quality:.84});
-    pics+=`<svg x="${x}" y="${y}" width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}">${img(strip,0,0,bw*q.frames.length,bh,` class="${q.name}"`)}</svg>`;css+=q.css(bw)}}
+    pics+=`<svg x="${x+2}" y="${y+2}" width="${bw-4}" height="${bh-4}" viewBox="2 2 ${bw-4} ${bh-4}">${img(strip,0,0,bw*q.frames.length,bh,` class="${q.name}"`)}</svg>`;css+=q.css(bw)}}
   if(k==="safetyaction"){const c=report(m,v==="wide"?452:440,v==="wide"?40:20);over+=c.body;css+=c.css}
   const [name,says,ink]=words[k],two=says.length>1,[a,b]=ink[m];
   const text=v==="wide"?T(name,48,two?112:130,46,a,{track:-.032})+says.map((t,j)=>T(t,48,(two?158:176)+j*37,28,b,{font:M,track:-.008})).join(""):T(name,30,58,40,a,{track:-.03})+says.map((t,j)=>T(t,30,96+j*34,27,b,{font:M,track:-.008})).join("");
